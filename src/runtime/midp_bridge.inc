@@ -1135,7 +1135,11 @@ static void call_native_impl(Method* m, Frame& fr) { P61_SCOPE(2, m);
         };
         std::string directory;
 #ifdef __SWITCH__
+#ifdef WOPLAY_MODULE
+        directory = wo_save_dir();
+#else
         directory = "sdmc:/switch/j2me/rms";
+#endif
 #else
         const char* override_directory = std::getenv("J2ME_RMS_DIR");
         directory = override_directory && *override_directory ? override_directory : "/tmp/j2me-rms";

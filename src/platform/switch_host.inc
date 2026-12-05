@@ -172,6 +172,15 @@ static void close_host_fonts() {
     if (VMS_PLAT(g_host_font_service)) { plExit(); VMS_PLAT(g_host_font_service) = false; }
 }
 static void init_host_fonts() {
+#ifdef WOPLAY_MODULE
+    // Some homebrew environments provide only the Latin system font.
+    static std::vector<unsigned char> menu_font_bytes;
+    std::ifstream bundled("romfs:/font/woplay.ttf",std::ios::binary);
+    if (bundled) {
+        menu_font_bytes.assign(std::istreambuf_iterator<char>(bundled), std::istreambuf_iterator<char>());
+        VMS_PLAT(g_host_font).add_font(menu_font_bytes.data(), menu_font_bytes.size());
+    }
+#endif
     Result rc = plInitialize(PlServiceType_User);
     if (R_FAILED(rc)) { log_line("FONT shared service unavailable result=" + std::to_string(rc) + " fallback=bitmap"); return; }
     VMS_PLAT(g_host_font_service) = true;
@@ -243,8 +252,17 @@ static void sync_controller_legends() {
 static bool save_menu_settings() {
     VMS_PLAT(g_cpu_cleared) = 0;
     // Only explicit menu changes write this small configuration, never a frame.
+#ifdef WOPLAY_MODULE
+    const auto& prefs=VMS_PLAT(g_menu_settings);
+    const bool bezel=wo_save_option("bezel",std::to_string(prefs.bezel).c_str(),0);
+    const bool filter=wo_save_option("filter",std::to_string(int(prefs.filter)).c_str(),0);
+    const bool fps=wo_save_option("fps",prefs.show_fps?"1":"0",0);
+    const bool rotation=wo_save_option("rotation",std::to_string(prefs.rotation).c_str(),0);
+    const bool ok=bezel && filter && fps && rotation;
+#else
     mkdir("sdmc:/switch/j2me", 0777);
     bool ok = host_menu::save_settings("sdmc:/switch/j2me/menu.cfg", VMS_PLAT(g_menu_settings));
+#endif
     log_line("MENU settings bezel=" + std::to_string(VMS_PLAT(g_menu_settings).bezel) +
              " show_fps=" + std::to_string(VMS_PLAT(g_menu_settings).show_fps) +
              " filter=" + std::to_string(int(VMS_PLAT(g_menu_settings).filter)) + " saved=" + std::to_string(ok));
@@ -398,7 +416,13 @@ static void change_filter_menu_setting(std::string& status){
 }
 // libnx calls __appExit after C++ destructors and the logger's atexit join.
 // Use a local stream here; the normal logger's globals no longer exist.
-static void elog(const char* s) {std::ofstream o("sdmc:/switch/j2me/logs/j2me-vm.log",std::ios::app);if(o)o<<s<<"\n";}
+static void elog(const char* s) {
+#ifdef WOPLAY_MODULE
+    (void)s; // The WoPlay session logger has already shut down here.
+#else
+    std::ofstream o("sdmc:/switch/j2me/logs/j2me-vm.log",std::ios::app);if(o)o<<s<<"\n";
+#endif
+}
 extern "C" void __nx_win_exit(void);
 extern "C" void __appExit(void) {
     p8_exit_summary(); // P8.2: last game's P7COUNT when the program exits without a stop
@@ -806,7 +830,11 @@ static std::string instant_state_path(const std::string& jar) {
     std::string base = jar;
     const auto slash = base.find_last_of('/');
     if (slash != std::string::npos) base = base.substr(slash + 1);
+#ifdef WOPLAY_MODULE
+    return std::string(wo_state_dir()) + "/instant.sav";
+#else
     return "sdmc:/switch/j2me/state/" + base + ".sav";
+#endif
 }
 static bool instant_state_exists(const std::string& jar) {
     struct stat st{};
@@ -1079,6 +1107,33 @@ static uint32_t mapped_buttons(u64 held) {
 static std::set<int> mapped_codes(u64 held) {
     return host_keymap::codes(g_keymap_active,standard_game_keys(),mapped_buttons(held & ~g_keymap_blocked));
 }
+#ifdef WOPLAY_MODULE
+static std::string phone_slot_key(int phone,int slot) {
+    return "phone."+std::to_string(phone)+"."+std::to_string(slot);
+}
+static void read_woplay_keymap() {
+    const std::string mode=wo_option("phone.mode","legacy");
+    if(mode=="legacy")return;
+    g_keymap_active=host_keymap::Config{};
+    if(mode!="custom")return;
+    for(int phone=0;phone<host_keymap::PhoneCount;++phone)
+        for(int slot=0;slot<host_keymap::SlotCount;++slot) {
+            const auto key=phone_slot_key(phone,slot);
+            const int button=std::atoi(wo_option(key.c_str(),"-1"));
+            host_keymap::assign(g_keymap_active,standard_game_keys(),phone,slot,button);
+        }
+}
+static bool save_woplay_keymap(const host_keymap::Config& mapping,bool global) {
+    std::string edits=mapping.automatic?"{\"phone.mode\":\"automatic\"":"{\"phone.mode\":\"custom\"";
+    if(!mapping.automatic){
+        for(int phone=0;phone<host_keymap::PhoneCount;++phone)
+            for(int slot=0;slot<host_keymap::SlotCount;++slot)
+                edits+=",\""+phone_slot_key(phone,slot)+"\":\""+std::to_string(mapping.bindings[phone][slot])+"\"";
+    }
+    edits+="}";
+    return wo_save_settings_json(edits.c_str(),global)!=0;
+}
+#endif
 static void select_game_keymap(const Entry& entry,const std::string& id) {
     g_keymap_editor=host_keymap::Editor{};
     g_data_editor=host_data::Editor{};g_data_session.reset();g_data_session.set_type('I');
@@ -1088,6 +1143,9 @@ static void select_game_keymap(const Entry& entry,const std::string& id) {
     if(g_keymap_name.empty())g_keymap_name=game_names::strip_jar(entry.path);
     g_keymap_name=g_game_aliases.label(entry.path,g_keymap_name);
     g_keymap_active=host_keymap::lookup(g_keymaps,id);g_keymap_tracker.clear();g_keymap_blocked=~u64(0);
+#ifdef WOPLAY_MODULE
+    read_woplay_keymap();
+#endif
     g_controller_legends.invalidate();
     const auto* text_profile=game_canvas_text::profile(id);
     log_line("TEXTINPUT capability schema=1 standard_midp=1 canvas_profile="+std::string(text_profile?text_profile->id:"none")+" trigger=physical_A");
@@ -1106,6 +1164,9 @@ static void open_keymap(u64 held) {
     const bool paused=VMS_PLAT(g_host_paused);
     host_freeze236(true);g_keymap_tracker.clear();g_keymap_blocked|=held;
     g_keymap_editor.begin(g_keymaps,g_keymap_id,g_keymap_name,standard_game_keys(),paused);
+#ifdef WOPLAY_MODULE
+    g_keymap_editor.draft=g_keymap_active;
+#endif
     g_data_editor.open=g_keymap_editor.page==host_keymap::Page::Data;
     if(g_data_editor.open){g_data_session.valid();g_data_editor.begin();g_data_editor.clamp(g_data_session.count());}
     if(g_keymap_editor.save_note.empty()&&!g_canvas_notice.empty()) {
@@ -1226,9 +1287,19 @@ static bool update_keymap_editor(u64 down,u64 held,bool focus_paused) {
         log_line("KEYMAP pro_loaded="+std::to_string(g_keymap_pro.load("romfs:/ui/pro-controller.rgba")));
     }
     if(result==host_keymap::Result::Save) {
+#ifdef WOPLAY_MODULE
+        const bool ok=save_woplay_keymap(g_keymap_editor.draft,g_keymap_editor.global);
+#else
         const bool ok=host_keymap::commit(g_keymap_path,g_keymaps,g_keymap_id,g_keymap_editor.draft,g_keymap_editor.global);
+#endif
         log_line("KEYMAP save ok="+std::to_string(ok)+" global="+std::to_string(g_keymap_editor.global)+" id="+g_keymap_id);
-        if(ok){g_keymap_active=host_keymap::lookup(g_keymaps,g_keymap_id);g_controller_legends.invalidate();}
+        if(ok){
+            g_keymap_active=host_keymap::lookup(g_keymaps,g_keymap_id);
+#ifdef WOPLAY_MODULE
+            read_woplay_keymap();
+#endif
+            g_controller_legends.invalidate();
+        }
         g_keymap_editor.note=ok?"映射保存成功":"保存失败，请重试";
         g_keymap_editor.note_error=!ok;
     } else if(result==host_keymap::Result::SaveInstant) {
@@ -1237,6 +1308,10 @@ static bool update_keymap_editor(u64 down,u64 held,bool focus_paused) {
         g_keymap_editor.save_note=ok?"已保存即时存档":"即时存档失败";
         g_keymap_editor.save_note_error=!ok;g_keymap_editor.save_note_neutral=false;
         log_line("L3MENU save_instant ok="+std::to_string(ok));
+    } else if(result==host_keymap::Result::LoadInstant) {
+        const bool ok=restore_instant_state(VMS_PLAT(g_launched_path));
+        g_keymap_editor.save_note=ok?"已读档":"读档失败";
+        g_keymap_editor.save_note_error=!ok;g_keymap_editor.save_note_neutral=false;
     } else if(result==host_keymap::Result::DeleteInstant) {
         const bool existed=instant_state_exists(VMS_PLAT(g_launched_path));
         const bool ok=existed && delete_instant_state(VMS_PLAT(g_launched_path));
@@ -1252,43 +1327,22 @@ static bool update_keymap_editor(u64 down,u64 held,bool focus_paused) {
     return false;
 }
 
-static int jar_class_files() {
-    int n = 0;
-    for (auto& kv : VMS_CL(g_jar_files))
-        if (kv.second.size() >= 4 && ru32(kv.second.data()) == 0xCAFEBABE) ++n;
-    return n;
-}
-static void unpack_nested_jars() {
-    if (jar_class_files() != 0) return;
-    std::string inner;
-    int jars = 0;
-    for (auto& kv : VMS_CL(g_jar_files)) {
-        std::string lower = kv.first;
-        for (char& c : lower) if (c >= 'A' && c <= 'Z') c = char(c - 'A' + 'a');
-        bool zip = kv.second.size() >= 4 && kv.second[0] == 'P' && kv.second[1] == 'K';
-        if (zip || (lower.size() > 4 && lower.substr(lower.size() - 4) == ".jar")) { ++jars; inner = kv.first; }
-    }
-    if (jars != 1) return;
-    std::unordered_map<std::string, std::vector<uint8_t>> nested;
-    std::string nested_error;
-    std::vector<uint8_t> blob = VMS_CL(g_jar_files)[inner];
-    if (unzip(blob, nested, nested_error)) {
-        for (auto& kv : nested)
-            if (VMS_CL(g_jar_files).find(kv.first) == VMS_CL(g_jar_files).end() || kv.first.find("MANIFEST.MF") != std::string::npos)
-                VMS_CL(g_jar_files)[kv.first] = std::move(kv.second);
-        log_line("JAR nested " + inner + " files=" + std::to_string(nested.size()));
-    } else log_line("JAR nested failed " + nested_error);
-}
 static void launch_entry(const Entry& e, bool import_legacy = false) {
     menu_stall::menu(false);
     g_title_service.enable(false);
     reset_game_text_input();
     select_display_preferences(e.path,true);
+#ifdef WOPLAY_MODULE
+    VMS_PLAT(g_menu_settings).rotation = std::atoi(wo_option("rotation","0"));
+#endif
     VMS_PLAT(g_launched_path) = e.path;
     VMS_PLAT(g_host_surface) = HostSurface::Game;
     VMS_PLAT(g_cpu_cleared) = 0;
     VMS_PLAT(g_fps_reset) = true;
     VMS_EXEC(g_speed_cap) = VMS_DIAG(g_p1_profile).active?0:speed_keys::lookup(g_speed_keys, VMS_PLAT(g_game_speeds), e.path); speed_keys::save_cache(g_speed_keys);
+#ifdef WOPLAY_MODULE
+    VMS_EXEC(g_speed_cap) = std::atoi(wo_option("speed","0"));
+#endif
     VMS_EXEC(g_speed_last_paint_us) = 0;
     VMS_EXEC(g_speed_next_us) = 0;
     VMS_EXEC(g_speed_slept_us) = 0;
@@ -1340,8 +1394,15 @@ static void launch_entry(const Entry& e, bool import_legacy = false) {
     select_game_keymap(e,identity);
     launch_class(main, identity, import_legacy);
 }
+#ifdef WOPLAY_MODULE
+#include "woplay_switch_pause.inc"
+#endif
 int main(int argc, char** argv) {
     (void)argc; (void)argv;
+#ifdef WOPLAY_MODULE
+    if (!wo_open_game("pijava")) return 1;
+    g_chapter_rms_root = wo_save_dir();
+#endif
     VMS_PLAT(g_boot_ms) = now_ms();
     appletLockExit();
     appletSetFocusHandlingMode(AppletFocusHandlingMode_NoSuspend);
@@ -1349,12 +1410,14 @@ int main(int argc, char** argv) {
     padConfigureInput(1, HidNpadStyleSet_NpadStandard);
     PadState pad; padInitializeAny(&pad);
     hidInitializeTouchScreen();bool launcher_touch_held=false;
+    mkdir("sdmc:/switch/j2me/games", 0777);
+#ifndef WOPLAY_MODULE
     bool log_rotated = false;
     const std::string log_path = n1paths::prepare_log("sdmc:/switch/j2me", &log_rotated);
-    mkdir("sdmc:/switch/j2me/games", 0777);
     log_open(log_path.c_str(), true);
     log_line(std::string("==== BOOT ") + kVer + " ====");
     log_line(n1paths::legacy_log_note("sdmc:/switch/j2me-vm.log") + (log_rotated ? " prev_rotated=1" : " prev_rotated=0"));
+#endif
     // 0.2.107: Switch has no test mode; sdmc:/switch/j2me/test-profile.json is never opened.
     log_line("TESTMODE switch=absent test_profile_read=0");
     configure_runtime_diagnostics();
@@ -1383,13 +1446,23 @@ int main(int argc, char** argv) {
     VMS_RS(g_fb).assign((size_t)VMS_RS(g_screen_w) * VMS_RS(g_screen_h) * 3, 0);
     g_title_worker_available=g_title_service.start("sdmc:/switch/j2me/game-titles.cache");
     log_line("GAMETITLES worker="+std::to_string(g_title_worker_available)+" cache=game-titles.cache title_only=1");
+#ifdef WOPLAY_MODULE
+    static std::vector<Entry> items{{wo_title(),wo_rom()}};
+    static bool launched = false;
+#else
     static std::vector<Entry> items = scan_games();
+#endif
     VMS_PLAT_LOCAL3(sel, main_sel, in_game, main_in_game, last_ks, main_last_ks, static int sel = 0, in_game = 0, last_ks = -1;)
     VMS_PLAT_LOCAL(import_prompt, main_import_prompt, static bool import_prompt = false;)
     bool focus_paused=false,renderer_focused=true;
     const bool config_loaded = host_menu::load_settings("sdmc:/switch/j2me/menu.cfg", VMS_PLAT(g_menu_settings));
     // This test build starts in aspect-fit even when an earlier skin was saved.
     VMS_PLAT(g_menu_settings).bezel = j2me_present::adaptive_bezel;
+#ifdef WOPLAY_MODULE
+    VMS_PLAT(g_menu_settings).bezel=std::atoi(wo_option("bezel","7"));
+    VMS_PLAT(g_menu_settings).filter = static_cast<display_filter::Filter>(std::atoi(wo_option("filter","0")));
+    VMS_PLAT(g_menu_settings).show_fps = std::atoi(wo_option("fps","1")) != 0;
+#endif
     select_presenter();
     std::string status;
 #ifdef J2ME_ENABLE_DEKO3D
@@ -1432,6 +1505,16 @@ int main(int argc, char** argv) {
             g_menu_note_error=true;g_menu_note_neutral=false;g_menu_repeat.reset();
             draw_menu(items, sel, status); log_line("EX back-to-menu " + VMS_EXEC(g_error)); present(); continue;
         }
+#ifdef WOPLAY_MODULE
+        if (!in_game) {
+            if (launched) break;
+            launched = true;
+            launch_entry(items.front());
+            in_game = 1;
+            VMS_EXEC(g_slices) = 0;
+            wo_game_loaded();
+        }
+#endif
         menu_stall::main(menu_stall::Stage::Focus);
         const bool focused=appletGetFocusState()==AppletFocusState_InFocus;
         menu_stall::menu(!in_game&&focused);
@@ -1511,7 +1594,15 @@ int main(int argc, char** argv) {
             present();{P7_SCOPE(Idle);svcSleepThread(16000000);}continue;
         }
         if(in_game && !VMS_PLAT(g_exit_sheet) && (down&HidNpadButton_StickL)) {
-            open_keymap(held);present();continue;
+#ifdef WOPLAY_MODULE
+            const auto choice=phone_pause_menu();
+            using C=gbastation::menus::CoreCommand;
+            if(choice==C::Exit)break;
+            if(choice==C::Reset || choice==C::Restart){lifecycle_destroy();launch_entry(items.front());}
+#else
+            open_keymap(held);
+#endif
+            present();continue;
         }
         if (!in_game) {
             // Touch and controller tabs share the exact rectangles drawn by host_menu.
@@ -1711,6 +1802,9 @@ int main(int argc, char** argv) {
     romfsExit();
     appletUnlockExit();
     p1_report();p1_flush("exit");
+#ifdef WOPLAY_MODULE
+    wo_finish(VMS_EXEC(g_error).empty() ? nullptr : VMS_EXEC(g_error).c_str());
+#endif
     log_line("exit: return 0");
     log_shutdown();
     if (VMS_PLAT(g_log).is_open()) VMS_PLAT(g_log).close();

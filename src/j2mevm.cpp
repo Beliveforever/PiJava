@@ -4,6 +4,18 @@
  * is intentionally single-instance; this is not a multiple-VM/concurrent GC API.
  * Build this unit plus puff.c; do not separately compile implementation .inc files.
  */
+#ifdef WOPLAY_MODULE
+#include "native_game.h"
+#endif
+#ifdef _WIN32
+#if defined(WOPLAY_MODULE)
+#define SDL_MAIN_HANDLED
+#include <SDL.h>
+static SDL_AudioDeviceID woAudioDevice;
+#endif
+#include <direct.h>
+inline int mkdir(const char* path, int) { return _mkdir(path); }
+#endif
 #include "optimization_config.h"
 #include "p7_worker.h"
 #include "native_prep_runtime.h"
@@ -455,6 +467,10 @@ static void diag_causal_window(int64_t);
 static void diag_causal_snapshot();
 #include "async_log.inc"
 static void log_open(const char* path,bool truncate){
+#ifdef WOPLAY_MODULE
+    (void)path;(void)truncate;
+    return;
+#endif
     j2melog::shutdown(); // join previous writer if any (suite relaunch)
     if(VMS_PLAT(g_log).is_open())VMS_PLAT(g_log).close();
     VMS_PLAT(g_log).clear();
@@ -481,6 +497,11 @@ static void log_open(const char* path,bool truncate){
     j2melog::start_writer();
 }
 static void log_line(const std::string& m) {
+#ifdef WOPLAY_MODULE
+    const int severity=m.find("ERROR")!=std::string::npos?4:m.find("WARN")!=std::string::npos?3:j2melog::key(m)?2:1;
+    woplay_core_log(severity,"pijava",m.c_str());
+    return;
+#endif
     const int64_t t0=paint_clock_us();
     int64_t t = VMS_PLAT(g_boot_ms) ? now_ms() - VMS_PLAT(g_boot_ms) : 0;
     std::string line = "[" + std::to_string(t) + "] " + m;
@@ -559,6 +580,9 @@ static void die(const std::string& m) {
     if(r4::state.active){log_line("EX "+m);log_drain();r4_abort("VM_FATAL");}
     VMS_EXEC(g_error) = m;
     log_line("EX " + m);
+#if defined(_WIN32) && defined(WOPLAY_MODULE)
+    wo_finish(m.c_str());
+#endif
     if (g_die_catch) longjmp(g_die_jmp, 1);
     std::exit(1);
 }
@@ -1548,6 +1572,17 @@ static void select_screen_sidecar(const std::string& jar,const std::string& iden
         const auto filename=canvas_resolution::filename_size(jar);
         if(g_canvas_notice.empty()&&std::string(source)!="filename_explicit"&&std::string(filename.source)!="default"&&(filename.w!=w||filename.h!=h))g_canvas_notice="尺寸标注冲突，采用游戏声明 "+std::to_string(w)+"×"+std::to_string(h);
     }
+#ifdef WOPLAY_MODULE
+    const std::string requested = wo_option("canvas", "auto");
+    int selectedWidth = 0, selectedHeight = 0;
+    if (std::sscanf(requested.c_str(), "%dx%d", &selectedWidth, &selectedHeight) == 2 &&
+        selectedWidth > 0 && selectedWidth <= 800 && selectedHeight > 0 && selectedHeight <= 800) {
+        w = selectedWidth;
+        h = selectedHeight;
+        source = "woplay";
+        g_canvas_notice.clear();
+    }
+#endif
     VMS_RS(g_screen_w)=w;VMS_RS(g_screen_h)=h;
     log_line("CANVAS size="+std::to_string(w)+"x"+std::to_string(h)+" source="+source+" auto_size=cold_launch_only resume=saved_dimensions");
     if(!g_canvas_notice.empty())log_line("DISPLAY notice="+g_canvas_notice);
@@ -2542,7 +2577,18 @@ static void audio_pump_impl() {
     size_t frames=(size_t)(elapsed*48/1000);
     ++p7audio::g_pump_calls; p7audio::g_pump_frames+=frames; if(now-previous>200000)p7audio::g_pump_clamped_us+=uint64_t(now-previous-200000); p7audio::g_pump_elapsed_us+=uint64_t(elapsed); p7audio::g_pump_last_us=uint64_t(now);
     previous=now;
+#if defined(_WIN32) && defined(WOPLAY_MODULE)
+    int16_t pcm[2048];
+    while (frames) {
+        const size_t n=std::min<size_t>(frames,1024);
+        VMS_PLAT(g_audio).render(pcm,n);
+        if (SDL_GetQueuedAudioSize(woAudioDevice)<48000)
+            SDL_QueueAudio(woAudioDevice, pcm, n*4);
+        frames-=n;
+    }
+#else
     audio_render_desktop(frames);
+#endif
 #endif
 }
 static void audio_pump_frame_impl();
@@ -3257,7 +3303,11 @@ static void repaint_current() {
     gc_safepoint(GcPoint::Paint);
 }
 static bool read_whole(const std::string& path, std::vector<uint8_t>& out) {
+    #ifdef _WIN32
+    std::ifstream in(std::filesystem::u8path(path), std::ios::binary);
+#else
     std::ifstream in(path, std::ios::binary);
+#endif
     if (!in) return false;
     out.assign(std::istreambuf_iterator<char>(in), {});
     return true;
@@ -3875,12 +3925,43 @@ static void maybe_emit_runtime_stats(){
     VMS_EXEC(g_speed_slept_us)=0; VMS_EXEC(g_speed_cut_us)=0; VMS_EXEC(g_speed_add_us)=0; VMS_EXEC(g_pace_aligns)=0;
 }
 
+static int jar_class_files() {
+    int n = 0;
+    for (auto& kv : VMS_CL(g_jar_files))
+        if (kv.second.size() >= 4 && ru32(kv.second.data()) == 0xCAFEBABE) ++n;
+    return n;
+}
+static void unpack_nested_jars() {
+    if (jar_class_files() != 0) return;
+    std::string inner;
+    int jars = 0;
+    for (auto& kv : VMS_CL(g_jar_files)) {
+        std::string lower = kv.first;
+        for (char& c : lower) if (c >= 'A' && c <= 'Z') c = char(c - 'A' + 'a');
+        bool zip = kv.second.size() >= 4 && kv.second[0] == 'P' && kv.second[1] == 'K';
+        if (zip || (lower.size() > 4 && lower.substr(lower.size() - 4) == ".jar")) { ++jars; inner = kv.first; }
+    }
+    if (jars != 1) return;
+    std::unordered_map<std::string, std::vector<uint8_t>> nested;
+    std::string nested_error;
+    std::vector<uint8_t> blob = VMS_CL(g_jar_files)[inner];
+    if (unzip(blob, nested, nested_error)) {
+        for (auto& kv : nested)
+            if (VMS_CL(g_jar_files).find(kv.first) == VMS_CL(g_jar_files).end() || kv.first.find("MANIFEST.MF") != std::string::npos)
+                VMS_CL(g_jar_files)[kv.first] = std::move(kv.second);
+        log_line("JAR nested " + inner + " files=" + std::to_string(nested.size()));
+    } else log_line("JAR nested failed " + nested_error);
+}
 #include "game_data_editor.h"
 #include "game_text_input.h"
 
 #ifndef __SWITCH__
 #include "deterministic_driver.inc"
+#if defined(_WIN32) && defined(WOPLAY_MODULE)
+#include "platform/woplay_windows.inc"
+#else
 #include "platform/desktop_host.inc"
+#endif
 #else
 #include "platform/switch_host.inc"  // 0.2.107: no deterministic test driver on Switch
 #endif

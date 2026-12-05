@@ -1,0 +1,23 @@
+{
+  "id": "pijava",
+  "name": "PiJava",
+  "version": "1.0.1",
+  "nro": "woplay-pijava.nro",
+  "settings": "../../config/cores/pijava/settings.json",
+  "system_dir": "pijava",
+  "systems": [
+    {
+      "slug": "j2me",
+      "title": "Java ME",
+      "short_title": "J2ME",
+      "extensions": [
+        ".jar"
+      ]
+    }
+  ],
+  "hostSessionVersion": 1,
+  "profileStorageVersion": 1,
+  "stateExtensions": [
+    ".sav"
+  ]
+}

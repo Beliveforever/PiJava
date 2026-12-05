@@ -907,16 +907,20 @@ static bool save_instant_state(const std::string& jar) {
     if (!capture_state(state, jar)) return false;
     std::string bytes;
     if (!encode_state(state, bytes)) return false;
+#ifndef WOPLAY_MODULE
     mkdir("sdmc:/switch", 0777);
     mkdir("sdmc:/switch/j2me", 0777);
     mkdir("sdmc:/switch/j2me/state", 0777);
+#endif
     const std::string path = instant_state_path(jar);
     if (!instant_state_file::save(path, bytes)) return false;
     log_line("SAVE instant bytes=" + std::to_string(bytes.size()) + " heap=" + std::to_string(state.heap.size()) +
              " threads=" + std::to_string(state.threads.size()) + " audio=" + std::to_string(state.audio.size()) +
              " path=" + path +
+#if !defined(_WIN32) || !defined(WOPLAY_MODULE)
              " bezel=" + std::to_string(J2ME_ISP(g_menu_settings).bezel) +
              " show_fps=" + std::to_string(J2ME_ISP(g_menu_settings).show_fps ? 1 : 0) +
+#endif
              " speed=" + host_speed::log_name(VMS_EXEC(g_speed_cap)));
     p8_count_summary("save", false); // P8.2: HOME/close may follow; window stays open (cumulative)
     log_drain(); // P8.7: durable log caught up before HOME/kill
@@ -987,7 +991,9 @@ static bool restore_instant_state(const std::string& jar, const std::string& exp
     }
     log_line("SAVE restored heap=" + std::to_string(VMS_HEAP(g_heap).size()) + " threads=" + std::to_string(VMS_EXEC(g_threads).size()) +
              " canvas=" + (VMS_RS(g_current) > 0 && VMS_HEAP(g_heap)[VMS_RS(g_current)].cls >= 0 ? VMS_CL(g_classes)[VMS_HEAP(g_heap)[VMS_RS(g_current)].cls].name : std::string("-")) +
+#if !defined(_WIN32) || !defined(WOPLAY_MODULE)
              " bezel=" + std::to_string(J2ME_ISP(g_menu_settings).bezel) + " fps=" + std::to_string(J2ME_ISP(g_menu_settings).show_fps) +
+#endif
              " speed=" + host_speed::log_name(VMS_EXEC(g_speed_cap)));
     { auto& c = VMS_EXEC(g_save_clock); c.anchor_epoch = c.exec_epoch; c.valid = true; }  // logical time stands still until the VM executes
     p8_caught_reset(); p8_count_open_continue(); // P8.2: continue sessions get a P7COUNT window too

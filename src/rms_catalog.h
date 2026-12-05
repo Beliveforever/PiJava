@@ -10,6 +10,8 @@
 #include <vector>
 #ifdef __SWITCH__
 #include <switch.h>
+#elif defined(_WIN32)
+#include <filesystem>
 #else
 #include <sys/statvfs.h>
 #endif
@@ -130,6 +132,12 @@ inline bool free_bytes(const std::string& directory, uint64_t& bytes, uint64_t& 
     if (R_FAILED(fsFsGetFreeSpace(fs, path, &available)) || available < 0) return false;
     bytes = uint64_t(available);
     block = 1; // libnx reports free bytes, without an allocation-unit query.
+#elif defined(_WIN32)
+    std::error_code error;
+    const auto space = std::filesystem::space(std::filesystem::u8path(directory), error);
+    if (error) return false;
+    bytes = space.available;
+    block = 1;
 #else
     struct statvfs space;
     if (statvfs(directory.c_str(), &space) != 0 || (space.f_flag & ST_RDONLY)) return false;

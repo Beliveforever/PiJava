@@ -1,0 +1,1083 @@
+{
+  "core_id": "pijava",
+  "display_name": "PiJava",
+  "tabs": [
+    {
+      "name": "手机画面",
+      "sections": [
+        {
+          "title": "手机画面",
+          "options": [
+            {
+              "key": "canvas",
+              "label": "手机画布尺寸",
+              "type": "enum",
+              "default": "auto",
+              "choices": [
+                {
+                  "label": "跟随游戏",
+                  "value": "auto"
+                },
+                {
+                  "label": "128 × 128",
+                  "value": "128x128"
+                },
+                {
+                  "label": "128 × 160",
+                  "value": "128x160"
+                },
+                {
+                  "label": "176 × 205",
+                  "value": "176x205"
+                },
+                {
+                  "label": "176 × 208",
+                  "value": "176x208"
+                },
+                {
+                  "label": "176 × 220",
+                  "value": "176x220"
+                },
+                {
+                  "label": "208 × 208",
+                  "value": "208x208"
+                },
+                {
+                  "label": "240 × 320",
+                  "value": "240x320"
+                },
+                {
+                  "label": "240 × 400",
+                  "value": "240x400"
+                },
+                {
+                  "label": "320 × 240",
+                  "value": "320x240"
+                },
+                {
+                  "label": "320 × 480",
+                  "value": "320x480"
+                },
+                {
+                  "label": "352 × 416",
+                  "value": "352x416"
+                },
+                {
+                  "label": "360 × 360",
+                  "value": "360x360"
+                },
+                {
+                  "label": "360 × 640",
+                  "value": "360x640"
+                },
+                {
+                  "label": "480 × 800",
+                  "value": "480x800"
+                },
+                {
+                  "label": "640 × 360",
+                  "value": "640x360"
+                },
+                {
+                  "label": "800 × 480",
+                  "value": "800x480"
+                }
+              ]
+            },
+            {
+              "key": "rotation",
+              "type": "enum",
+              "label": "屏幕旋转",
+              "default": "0",
+              "choices": [
+                {
+                  "value": "0",
+                  "label": "0°"
+                },
+                {
+                  "value": "1",
+                  "label": "90°"
+                },
+                {
+                  "value": "2",
+                  "label": "180°"
+                },
+                {
+                  "value": "3",
+                  "label": "270°"
+                }
+              ]
+            },
+            {
+              "key": "filter",
+              "type": "enum",
+              "label": "画面滤镜",
+              "default": "0",
+              "choices": [
+                {
+                  "value": "0",
+                  "label": "原始"
+                },
+                {
+                  "value": "1",
+                  "label": "双线性"
+                },
+                {
+                  "value": "2",
+                  "label": "Scale2x"
+                },
+                {
+                  "value": "3",
+                  "label": "LCD"
+                },
+                {
+                  "value": "4",
+                  "label": "CRT"
+                },
+                {
+                  "value": "5",
+                  "label": "扫描线"
+                }
+              ]
+            },
+            {
+              "key": "fps",
+              "type": "enum",
+              "label": "显示帧率",
+              "default": "1",
+              "choices": [
+                {
+                  "value": "1",
+                  "label": "开启"
+                },
+                {
+                  "value": "0",
+                  "label": "关闭"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "运行速度",
+      "sections": [
+        {
+          "title": "运行速度",
+          "options": [
+            {
+              "key": "speed",
+              "type": "enum",
+              "label": "目标帧率",
+              "default": "0",
+              "choices": [
+                {
+                  "value": "0",
+                  "label": "游戏原生"
+                },
+                {
+                  "value": "30",
+                  "label": "30 FPS"
+                },
+                {
+                  "value": "60",
+                  "label": "60 FPS"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "手机外观",
+      "hostPlatforms": [
+        "switch"
+      ],
+      "sections": [
+        {
+          "title": "外观",
+          "options": [
+            {
+              "key": "bezel",
+              "type": "enum",
+              "label": "手机外框",
+              "default": "7",
+              "choices": [
+                {
+                  "value": "7",
+                  "label": "自适应屏幕"
+                },
+                {
+                  "value": "4",
+                  "label": "手柄米白"
+                },
+                {
+                  "value": "5",
+                  "label": "手柄蓝"
+                },
+                {
+                  "value": "6",
+                  "label": "手柄黑"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "按键映射",
+      "sections": [
+        {
+          "title": "手机按键映射",
+          "options": [
+            {
+              "key": "phone.mode",
+              "type": "enum",
+              "label": "映射来源",
+              "default": "legacy",
+              "choices": [
+                {
+                  "value": "legacy",
+                  "label": "沿用原有映射"
+                },
+                {
+                  "value": "automatic",
+                  "label": "根据游戏自动选择"
+                },
+                {
+                  "value": "custom",
+                  "label": "自定义"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "title": "手机键 · 左软键",
+          "options": [
+            {
+              "key": "phone.0.0",
+              "type": "enum",
+              "label": "主按键",
+              "default": "2",
+              "choices_ref": "phone_inputs",
+              "depends_on": {
+                "key": "phone.mode",
+                "value": "custom"
+              }
+            },
+            {
+              "key": "phone.0.1",
+              "type": "enum",
+              "label": "备用按键一",
+              "default": "-1",
+              "choices_ref": "phone_inputs",
+              "depends_on": {
+                "key": "phone.mode",
+                "value": "custom"
+              }
+            },
+            {
+              "key": "phone.0.2",
+              "type": "enum",
+              "label": "备用按键二",
+              "default": "-1",
+              "choices_ref": "phone_inputs",
+              "depends_on": {
+                "key": "phone.mode",
+                "value": "custom"
+              }
+            }
+          ]
+        },
+        {
+          "title": "手机键 · 上",
+          "options": [
+            {
+              "key": "phone.1.0",
+              "type": "enum",
+              "label": "主按键",
+              "default": "10",
+              "choices_ref": "phone_inputs",
+              "depends_on": {
+                "key": "phone.mode",
+                "value": "custom"
+              }
+            },
+            {
+              "key": "phone.1.1",
+              "type": "enum",
+              "label": "备用按键一",
+              "default": "14",
+              "choices_ref": "phone_inputs",
+              "depends_on": {
+                "key": "phone.mode",
+                "value": "custom"
+              }
+            },
+            {
+              "key": "phone.1.2",
+              "type": "enum",
+              "label": "备用按键二",
+              "default": "-1",
+              "choices_ref": "phone_inputs",
+              "depends_on": {
+                "key": "phone.mode",
+                "value": "custom"
+              }
+            }
+          ]
+        },
+        {
+          "title": "手机键 · 右软键",
+          "options": [
+            {
+              "key": "phone.2.0",
+              "type": "enum",
+              "label": "主按键",
+              "default": "1",
+              "choices_ref": "phone_inputs",
+              "depends_on": {
+                "key": "phone.mode",
+                "value": "custom"
+              }
+            },
+            {
+              "key": "phone.2.1",
+              "type": "enum",
+              "label": "备用按键一",
+              "default": "-1",
+              "choices_ref": "phone_inputs",
+              "depends_on": {
+                "key": "phone.mode",
+                "value": "custom"
+              }
+            },
+            {
+              "key": "phone.2.2",
+              "type": "enum",
+              "label": "备用按键二",
+              "default": "-1",
+              "choices_ref": "phone_inputs",
+              "depends_on": {
+                "key": "phone.mode",
+                "value": "custom"
+              }
+            }
+          ]
+        },
+        {
+          "title": "手机键 · 左",
+          "options": [
+            {
+              "key": "phone.3.0",
+              "type": "enum",
+              "label": "主按键",
+              "default": "12",
+              "choices_ref": "phone_inputs",
+              "depends_on": {
+                "key": "phone.mode",
+                "value": "custom"
+              }
+            },
+            {
+              "key": "phone.3.1",
+              "type": "enum",
+              "label": "备用按键一",
+              "default": "16",
+              "choices_ref": "phone_inputs",
+              "depends_on": {
+                "key": "phone.mode",
+                "value": "custom"
+              }
+            },
+            {
+              "key": "phone.3.2",
+              "type": "enum",
+              "label": "备用按键二",
+              "default": "-1",
+              "choices_ref": "phone_inputs",
+              "depends_on": {
+                "key": "phone.mode",
+                "value": "custom"
+              }
+            }
+          ]
+        },
+        {
+          "title": "手机键 · 确认",
+          "options": [
+            {
+              "key": "phone.4.0",
+              "type": "enum",
+              "label": "主按键",
+              "default": "0",
+              "choices_ref": "phone_inputs",
+              "depends_on": {
+                "key": "phone.mode",
+                "value": "custom"
+              }
+            },
+            {
+              "key": "phone.4.1",
+              "type": "enum",
+              "label": "备用按键一",
+              "default": "18",
+              "choices_ref": "phone_inputs",
+              "depends_on": {
+                "key": "phone.mode",
+                "value": "custom"
+              }
+            },
+            {
+              "key": "phone.4.2",
+              "type": "enum",
+              "label": "备用按键二",
+              "default": "-1",
+              "choices_ref": "phone_inputs",
+              "depends_on": {
+                "key": "phone.mode",
+                "value": "custom"
+              }
+            }
+          ]
+        },
+        {
+          "title": "手机键 · 右",
+          "options": [
+            {
+              "key": "phone.5.0",
+              "type": "enum",
+              "label": "主按键",
+              "default": "13",
+              "choices_ref": "phone_inputs",
+              "depends_on": {
+                "key": "phone.mode",
+                "value": "custom"
+              }
+            },
+            {
+              "key": "phone.5.1",
+              "type": "enum",
+              "label": "备用按键一",
+              "default": "17",
+              "choices_ref": "phone_inputs",
+              "depends_on": {
+                "key": "phone.mode",
+                "value": "custom"
+              }
+            },
+            {
+              "key": "phone.5.2",
+              "type": "enum",
+              "label": "备用按键二",
+              "default": "-1",
+              "choices_ref": "phone_inputs",
+              "depends_on": {
+                "key": "phone.mode",
+                "value": "custom"
+              }
+            }
+          ]
+        },
+        {
+          "title": "手机键 · 下",
+          "options": [
+            {
+              "key": "phone.6.0",
+              "type": "enum",
+              "label": "主按键",
+              "default": "11",
+              "choices_ref": "phone_inputs",
+              "depends_on": {
+                "key": "phone.mode",
+                "value": "custom"
+              }
+            },
+            {
+              "key": "phone.6.1",
+              "type": "enum",
+              "label": "备用按键一",
+              "default": "15",
+              "choices_ref": "phone_inputs",
+              "depends_on": {
+                "key": "phone.mode",
+                "value": "custom"
+              }
+            },
+            {
+              "key": "phone.6.2",
+              "type": "enum",
+              "label": "备用按键二",
+              "default": "-1",
+              "choices_ref": "phone_inputs",
+              "depends_on": {
+                "key": "phone.mode",
+                "value": "custom"
+              }
+            }
+          ]
+        },
+        {
+          "title": "手机键 · 1",
+          "options": [
+            {
+              "key": "phone.7.0",
+              "type": "enum",
+              "label": "主按键",
+              "default": "3",
+              "choices_ref": "phone_inputs",
+              "depends_on": {
+                "key": "phone.mode",
+                "value": "custom"
+              }
+            },
+            {
+              "key": "phone.7.1",
+              "type": "enum",
+              "label": "备用按键一",
+              "default": "-1",
+              "choices_ref": "phone_inputs",
+              "depends_on": {
+                "key": "phone.mode",
+                "value": "custom"
+              }
+            },
+            {
+              "key": "phone.7.2",
+              "type": "enum",
+              "label": "备用按键二",
+              "default": "-1",
+              "choices_ref": "phone_inputs",
+              "depends_on": {
+                "key": "phone.mode",
+                "value": "custom"
+              }
+            }
+          ]
+        },
+        {
+          "title": "手机键 · 2",
+          "options": [
+            {
+              "key": "phone.8.0",
+              "type": "enum",
+              "label": "主按键",
+              "default": "-1",
+              "choices_ref": "phone_inputs",
+              "depends_on": {
+                "key": "phone.mode",
+                "value": "custom"
+              }
+            },
+            {
+              "key": "phone.8.1",
+              "type": "enum",
+              "label": "备用按键一",
+              "default": "-1",
+              "choices_ref": "phone_inputs",
+              "depends_on": {
+                "key": "phone.mode",
+                "value": "custom"
+              }
+            },
+            {
+              "key": "phone.8.2",
+              "type": "enum",
+              "label": "备用按键二",
+              "default": "19",
+              "choices_ref": "phone_inputs",
+              "depends_on": {
+                "key": "phone.mode",
+                "value": "custom"
+              }
+            }
+          ]
+        },
+        {
+          "title": "手机键 · 3",
+          "options": [
+            {
+              "key": "phone.9.0",
+              "type": "enum",
+              "label": "主按键",
+              "default": "4",
+              "choices_ref": "phone_inputs",
+              "depends_on": {
+                "key": "phone.mode",
+                "value": "custom"
+              }
+            },
+            {
+              "key": "phone.9.1",
+              "type": "enum",
+              "label": "备用按键一",
+              "default": "-1",
+              "choices_ref": "phone_inputs",
+              "depends_on": {
+                "key": "phone.mode",
+                "value": "custom"
+              }
+            },
+            {
+              "key": "phone.9.2",
+              "type": "enum",
+              "label": "备用按键二",
+              "default": "-1",
+              "choices_ref": "phone_inputs",
+              "depends_on": {
+                "key": "phone.mode",
+                "value": "custom"
+              }
+            }
+          ]
+        },
+        {
+          "title": "手机键 · 4",
+          "options": [
+            {
+              "key": "phone.10.0",
+              "type": "enum",
+              "label": "主按键",
+              "default": "-1",
+              "choices_ref": "phone_inputs",
+              "depends_on": {
+                "key": "phone.mode",
+                "value": "custom"
+              }
+            },
+            {
+              "key": "phone.10.1",
+              "type": "enum",
+              "label": "备用按键一",
+              "default": "-1",
+              "choices_ref": "phone_inputs",
+              "depends_on": {
+                "key": "phone.mode",
+                "value": "custom"
+              }
+            },
+            {
+              "key": "phone.10.2",
+              "type": "enum",
+              "label": "备用按键二",
+              "default": "21",
+              "choices_ref": "phone_inputs",
+              "depends_on": {
+                "key": "phone.mode",
+                "value": "custom"
+              }
+            }
+          ]
+        },
+        {
+          "title": "手机键 · 5",
+          "options": [
+            {
+              "key": "phone.11.0",
+              "type": "enum",
+              "label": "主按键",
+              "default": "-1",
+              "choices_ref": "phone_inputs",
+              "depends_on": {
+                "key": "phone.mode",
+                "value": "custom"
+              }
+            },
+            {
+              "key": "phone.11.1",
+              "type": "enum",
+              "label": "备用按键一",
+              "default": "-1",
+              "choices_ref": "phone_inputs",
+              "depends_on": {
+                "key": "phone.mode",
+                "value": "custom"
+              }
+            },
+            {
+              "key": "phone.11.2",
+              "type": "enum",
+              "label": "备用按键二",
+              "default": "-1",
+              "choices_ref": "phone_inputs",
+              "depends_on": {
+                "key": "phone.mode",
+                "value": "custom"
+              }
+            }
+          ]
+        },
+        {
+          "title": "手机键 · 6",
+          "options": [
+            {
+              "key": "phone.12.0",
+              "type": "enum",
+              "label": "主按键",
+              "default": "-1",
+              "choices_ref": "phone_inputs",
+              "depends_on": {
+                "key": "phone.mode",
+                "value": "custom"
+              }
+            },
+            {
+              "key": "phone.12.1",
+              "type": "enum",
+              "label": "备用按键一",
+              "default": "-1",
+              "choices_ref": "phone_inputs",
+              "depends_on": {
+                "key": "phone.mode",
+                "value": "custom"
+              }
+            },
+            {
+              "key": "phone.12.2",
+              "type": "enum",
+              "label": "备用按键二",
+              "default": "22",
+              "choices_ref": "phone_inputs",
+              "depends_on": {
+                "key": "phone.mode",
+                "value": "custom"
+              }
+            }
+          ]
+        },
+        {
+          "title": "手机键 · 7",
+          "options": [
+            {
+              "key": "phone.13.0",
+              "type": "enum",
+              "label": "主按键",
+              "default": "5",
+              "choices_ref": "phone_inputs",
+              "depends_on": {
+                "key": "phone.mode",
+                "value": "custom"
+              }
+            },
+            {
+              "key": "phone.13.1",
+              "type": "enum",
+              "label": "备用按键一",
+              "default": "-1",
+              "choices_ref": "phone_inputs",
+              "depends_on": {
+                "key": "phone.mode",
+                "value": "custom"
+              }
+            },
+            {
+              "key": "phone.13.2",
+              "type": "enum",
+              "label": "备用按键二",
+              "default": "-1",
+              "choices_ref": "phone_inputs",
+              "depends_on": {
+                "key": "phone.mode",
+                "value": "custom"
+              }
+            }
+          ]
+        },
+        {
+          "title": "手机键 · 8",
+          "options": [
+            {
+              "key": "phone.14.0",
+              "type": "enum",
+              "label": "主按键",
+              "default": "-1",
+              "choices_ref": "phone_inputs",
+              "depends_on": {
+                "key": "phone.mode",
+                "value": "custom"
+              }
+            },
+            {
+              "key": "phone.14.1",
+              "type": "enum",
+              "label": "备用按键一",
+              "default": "-1",
+              "choices_ref": "phone_inputs",
+              "depends_on": {
+                "key": "phone.mode",
+                "value": "custom"
+              }
+            },
+            {
+              "key": "phone.14.2",
+              "type": "enum",
+              "label": "备用按键二",
+              "default": "20",
+              "choices_ref": "phone_inputs",
+              "depends_on": {
+                "key": "phone.mode",
+                "value": "custom"
+              }
+            }
+          ]
+        },
+        {
+          "title": "手机键 · 9",
+          "options": [
+            {
+              "key": "phone.15.0",
+              "type": "enum",
+              "label": "主按键",
+              "default": "6",
+              "choices_ref": "phone_inputs",
+              "depends_on": {
+                "key": "phone.mode",
+                "value": "custom"
+              }
+            },
+            {
+              "key": "phone.15.1",
+              "type": "enum",
+              "label": "备用按键一",
+              "default": "-1",
+              "choices_ref": "phone_inputs",
+              "depends_on": {
+                "key": "phone.mode",
+                "value": "custom"
+              }
+            },
+            {
+              "key": "phone.15.2",
+              "type": "enum",
+              "label": "备用按键二",
+              "default": "-1",
+              "choices_ref": "phone_inputs",
+              "depends_on": {
+                "key": "phone.mode",
+                "value": "custom"
+              }
+            }
+          ]
+        },
+        {
+          "title": "手机键 · *",
+          "options": [
+            {
+              "key": "phone.16.0",
+              "type": "enum",
+              "label": "主按键",
+              "default": "8",
+              "choices_ref": "phone_inputs",
+              "depends_on": {
+                "key": "phone.mode",
+                "value": "custom"
+              }
+            },
+            {
+              "key": "phone.16.1",
+              "type": "enum",
+              "label": "备用按键一",
+              "default": "-1",
+              "choices_ref": "phone_inputs",
+              "depends_on": {
+                "key": "phone.mode",
+                "value": "custom"
+              }
+            },
+            {
+              "key": "phone.16.2",
+              "type": "enum",
+              "label": "备用按键二",
+              "default": "-1",
+              "choices_ref": "phone_inputs",
+              "depends_on": {
+                "key": "phone.mode",
+                "value": "custom"
+              }
+            }
+          ]
+        },
+        {
+          "title": "手机键 · 0",
+          "options": [
+            {
+              "key": "phone.17.0",
+              "type": "enum",
+              "label": "主按键",
+              "default": "9",
+              "choices_ref": "phone_inputs",
+              "depends_on": {
+                "key": "phone.mode",
+                "value": "custom"
+              }
+            },
+            {
+              "key": "phone.17.1",
+              "type": "enum",
+              "label": "备用按键一",
+              "default": "-1",
+              "choices_ref": "phone_inputs",
+              "depends_on": {
+                "key": "phone.mode",
+                "value": "custom"
+              }
+            },
+            {
+              "key": "phone.17.2",
+              "type": "enum",
+              "label": "备用按键二",
+              "default": "-1",
+              "choices_ref": "phone_inputs",
+              "depends_on": {
+                "key": "phone.mode",
+                "value": "custom"
+              }
+            }
+          ]
+        },
+        {
+          "title": "手机键 · #",
+          "options": [
+            {
+              "key": "phone.18.0",
+              "type": "enum",
+              "label": "主按键",
+              "default": "7",
+              "choices_ref": "phone_inputs",
+              "depends_on": {
+                "key": "phone.mode",
+                "value": "custom"
+              }
+            },
+            {
+              "key": "phone.18.1",
+              "type": "enum",
+              "label": "备用按键一",
+              "default": "-1",
+              "choices_ref": "phone_inputs",
+              "depends_on": {
+                "key": "phone.mode",
+                "value": "custom"
+              }
+            },
+            {
+              "key": "phone.18.2",
+              "type": "enum",
+              "label": "备用按键二",
+              "default": "-1",
+              "choices_ref": "phone_inputs",
+              "depends_on": {
+                "key": "phone.mode",
+                "value": "custom"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "choice_sets": {
+    "phone_inputs": [
+      {
+        "value": "-1",
+        "label": "无"
+      },
+      {
+        "value": "0",
+        "label": "A"
+      },
+      {
+        "value": "1",
+        "label": "B"
+      },
+      {
+        "value": "2",
+        "label": "X"
+      },
+      {
+        "value": "3",
+        "label": "L"
+      },
+      {
+        "value": "4",
+        "label": "R"
+      },
+      {
+        "value": "5",
+        "label": "ZL"
+      },
+      {
+        "value": "6",
+        "label": "ZR"
+      },
+      {
+        "value": "7",
+        "label": "+"
+      },
+      {
+        "value": "8",
+        "label": "−"
+      },
+      {
+        "value": "9",
+        "label": "右摇杆按下"
+      },
+      {
+        "value": "10",
+        "label": "十字键上"
+      },
+      {
+        "value": "11",
+        "label": "十字键下"
+      },
+      {
+        "value": "12",
+        "label": "十字键左"
+      },
+      {
+        "value": "13",
+        "label": "十字键右"
+      },
+      {
+        "value": "14",
+        "label": "左摇杆上"
+      },
+      {
+        "value": "15",
+        "label": "左摇杆下"
+      },
+      {
+        "value": "16",
+        "label": "左摇杆左"
+      },
+      {
+        "value": "17",
+        "label": "左摇杆右"
+      },
+      {
+        "value": "18",
+        "label": "Y"
+      },
+      {
+        "value": "19",
+        "label": "右摇杆上"
+      },
+      {
+        "value": "20",
+        "label": "右摇杆下"
+      },
+      {
+        "value": "21",
+        "label": "右摇杆左"
+      },
+      {
+        "value": "22",
+        "label": "右摇杆右"
+      }
+    ]
+  }
+}

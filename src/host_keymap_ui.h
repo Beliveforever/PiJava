@@ -76,7 +76,7 @@ inline void render(uint32_t* f,size_t pitch,const Editor& e,
     if(!f||pitch<1280)return;
     using host_menu::rect;using host_menu::color;
     const auto ink=color(0x26313e),muted=color(0x718094),red=color(0xc81e41),line=color(0xcbd4df),white=color(0xffffff);
-    rect(f,pitch,0,0,1280,720,color(0xf2f4f7));
+    rect(f,pitch,0,0,1280,720,saves?color(0x121e30):color(0xf2f4f7));
     render_tabs(f,pitch,e.page,center);
     rect(f,pitch,32,625,1216,1,color(0xdfe4eb));
     if(saves) {
@@ -86,15 +86,18 @@ inline void render(uint32_t* f,size_t pitch,const Editor& e,
                  neutral?muted:e.save_note_error?red:color(0x208351),17,845);
             text(260,151,"当前游戏操作",muted,18,845);
         }
-        const char* titles[]={"保存即时存档","删除即时存档","退出游戏"};
-        const char* subtitles[]={"保存当前游戏进度","删除当前游戏的即时存档","退出到游戏列表"};
-        for(int i=0;i<3;++i) {
-            int y=191+i*106;bool selected=i==e.save_selection;
-            rounded(f,pitch,260,y+4,760,84,12,color(0xe4e9ee));
-            rounded(f,pitch,260,y,760,84,12,selected?red:color(0xcbd4df));
-            rounded(f,pitch,262,y+2,756,80,10,selected?color(0xfff6f8):white);
-            if(selected)rounded(f,pitch,275,y+21,4,40,2,red);
-            if(text){text(297,y+13,titles[i],selected?red:ink,26,686);text(297,y+49,subtitles[i],muted,17,686);}
+        const char* titles[]={"继续游戏","保存","读取","删除存档","退出游戏"};
+        const char* subtitles[]={"返回游戏画面","保存当前进度","读取即时存档","移除当前档位","返回 WoPlay"};
+        for(int i=0;i<5;++i) {
+            const int x=54+i*236,y=265;
+            const bool selected=i==e.save_selection;
+            rounded(f,pitch,x,y,220,146,17,selected?color(0x72daf3):color(0x475b74));
+            rounded(f,pitch,x+2,y+2,216,142,15,
+                i==4?color(0x55263b):selected?color(0x315b78):color(0x20324b));
+            if(center){
+                center(x+110,y+58,titles[i],white,28,206);
+                center(x+110,y+100,subtitles[i],color(0xb8c8dc),17,206);
+            }
         }
         if(e.pending!=Pending::None) {
             for(int y=82;y<625;++y)for(int x=0;x<1280;++x)blend(f[size_t(y)*pitch+x],color(0x15202b),104);

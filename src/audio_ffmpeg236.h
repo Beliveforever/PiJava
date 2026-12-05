@@ -16,7 +16,9 @@ extern "C" {
 #include "../third_party/ffmpeg_headers/libavutil/mem.h"
 #include "../third_party/ffmpeg_headers/libavutil/samplefmt.h"
 }
-#ifndef __SWITCH__
+#if defined(_WIN32)
+#include <windows.h>
+#elif !defined(__SWITCH__)
 #include <dlfcn.h>
 #endif
 namespace audio_ffmpeg236 {
@@ -45,11 +47,19 @@ struct Api {
   J2ME_FF_FUNCTIONS(FF_BIND)
 #undef FF_BIND
 #else
+#ifdef _WIN32
+  libs[0]=LoadLibraryExW(L"avutil-59.dll",nullptr,LOAD_LIBRARY_SEARCH_APPLICATION_DIR | LOAD_LIBRARY_SEARCH_SYSTEM32);
+  libs[1]=LoadLibraryExW(L"avcodec-61.dll",nullptr,LOAD_LIBRARY_SEARCH_APPLICATION_DIR | LOAD_LIBRARY_SEARCH_SYSTEM32);
+  libs[2]=LoadLibraryExW(L"avformat-61.dll",nullptr,LOAD_LIBRARY_SEARCH_APPLICATION_DIR | LOAD_LIBRARY_SEARCH_SYSTEM32);
+  if(!libs[0]||!libs[1]||!libs[2])return;
+#define FF_BIND(n) for(void* lib:libs)if(!p_##n)p_##n=reinterpret_cast<decltype(p_##n)>(GetProcAddress(static_cast<HMODULE>(lib),#n)); if(!p_##n)return;
+#else
   libs[0]=dlopen("libavutil.so.59",RTLD_NOW|RTLD_LOCAL);
   libs[1]=dlopen("libavcodec.so.61",RTLD_NOW|RTLD_LOCAL);
   libs[2]=dlopen("libavformat.so.61",RTLD_NOW|RTLD_LOCAL);
   if(!libs[0]||!libs[1]||!libs[2])return;
 #define FF_BIND(n) for(void* lib:libs)if(!p_##n)p_##n=reinterpret_cast<decltype(p_##n)>(dlsym(lib,#n)); if(!p_##n)return;
+#endif
   J2ME_FF_FUNCTIONS(FF_BIND)
 #undef FF_BIND
 #endif

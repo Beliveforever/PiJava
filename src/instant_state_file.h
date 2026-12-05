@@ -3,6 +3,10 @@
 #include <cerrno>
 #include <cstdio>
 #include <string>
+#if defined(_WIN32) && defined(WOPLAY_MODULE)
+#include <filesystem>
+#include <windows.h>
+#endif
 
 // Keep a complete old record until the replacement commits. FAT may reject
 // replacement with EEXIST; a missing main file recovers the journal on load.
@@ -20,6 +24,9 @@ inline Status status(const std::string& path) {
 inline int rename_file(const std::string& a, const std::string& b) {
 #ifdef INSTANT_STATE_RENAME
     return INSTANT_STATE_RENAME(a.c_str(), b.c_str());
+#elif defined(_WIN32) && defined(WOPLAY_MODULE)
+    return MoveFileExW(std::filesystem::u8path(a).c_str(), std::filesystem::u8path(b).c_str(),
+                       MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH) ? 0 : -1;
 #else
     return std::rename(a.c_str(), b.c_str());
 #endif
